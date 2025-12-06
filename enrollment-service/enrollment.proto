@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package enrollment;
+
+service EnrollmentService {
+  rpc Enroll (EnrollRequest) returns (EnrollResponse);
+  rpc GetCourseStudents (GetCourseStudentsRequest) returns (GetCourseStudentsResponse);
+  rpc GetStudentCourses (GetStudentCoursesRequest) returns (GetStudentCoursesResponse);
+  rpc CheckEnrollment (CheckEnrollmentRequest) returns (CheckEnrollmentResponse);
+}
+
+message EnrollRequest {
+  string student_id = 1;
+  string course_id = 2;
+}
+
+message EnrollResponse {
+  string enrollment_id = 1;
+  string message = 2;
+}
+
+message GetCourseStudentsRequest {
+  string course_id = 1;
+}
+
+message Student {
+  string student_id = 1;
+  string student_number = 2;
+  string name = 3;
+  string enrolled_at = 4;
+}
+
+message GetCourseStudentsResponse {
+  repeated Student students = 1;
+}
+
+message GetStudentCoursesRequest {
+  string student_id = 1;
+}
+
+message Course {
+  string course_id = 1;
+  string enrolled_at = 2;
+}
+
+message GetStudentCoursesResponse {
+  repeated Course courses = 1;
+}
+
+message CheckEnrollmentRequest {
+  string student_id = 1;
+  string course_id = 2;
+}
+
+message CheckEnrollmentResponse {
+  bool enrolled = 1;
+}

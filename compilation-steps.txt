@@ -1,0 +1,15 @@
+To launch the web application:
+1. Launch Docker Desktop
+2. In VSC click on Terminal then new terminal/ Input CMD in the root folder of the codes.
+3. In the terminal/CLI input docker-compose up --build
+4. Click or input http://localhost:3050/ in your local browser
+
+To Kill a service/s:
+1. In VSC click on Terminal then new terminal/ Input CMD in the root folder of the codes.
+2. In the terminal/CLI input docker-compose kill <Name of node> 
+(List of nodes: auth-service, backend-api, courses-service, enrollment-service, grades-service, view-spa)
+
+To Boot up a service/s:
+1. In VSC click on Terminal then new terminal/ Input CMD in the root folder of the codes.
+2. In the terminal/CLI input docker-compose up <Name of node> 
+(List of nodes: auth-service, backend-api, courses-service, enrollment-service, grades-service, view-spa)

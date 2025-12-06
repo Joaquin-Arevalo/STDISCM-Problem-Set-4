@@ -1,0 +1,169 @@
+# docker-compose.yml
+# version: "3.9" # testing to see if line is obsolete
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: authuser
+      POSTGRES_PASSWORD: authpass
+      POSTGRES_DB: authdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U authuser -d authdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  auth-service:
+    build: ./auth-service
+    environment:
+      DATABASE_URL: postgres://authuser:authpass@db:5432/authdb
+      TOKEN_ISSUER: http://auth-service:4000
+      TOKEN_AUDIENCE: enrollment-system
+      ACCESS_TOKEN_TTL_SEC: "900"    # 15 minutes
+      REFRESH_TOKEN_TTL_SEC: "1209600" # 14 days
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+
+  backend-api:
+    build: ./backend-api
+    environment:
+      JWKS_URL: http://auth-service:4000/.well-known/jwks.json
+      TOKEN_ISSUER: http://auth-service:4000
+      TOKEN_AUDIENCE: enrollment-system
+      COURSES_SERVICE_BASE: http://courses-service:6000
+    depends_on:
+      - auth-service
+      - courses-service
+      - enrollment-service
+    ports:
+      - "5050:5000"           # change host if occupied
+
+  view-spa:
+    build: ./view-spa
+    environment:
+      API_BASE: http://localhost:5050
+      AUTH_BASE: http://localhost:4000
+      JWKS_URL: http://auth-service:4000/.well-known/jwks.json
+      TOKEN_ISSUER: http://auth-service:4000
+      TOKEN_AUDIENCE: enrollment-system
+      ENROLL_BASE: http://localhost:7050
+      GRADES_BASE: http://localhost:8050
+    depends_on:
+      - backend-api
+      - enrollment-service
+      - grades-service
+    ports:
+      - "3050:3000"           # change host if occupied
+
+#course services
+  courses-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: coursesuser
+      POSTGRES_PASSWORD: coursespass
+      POSTGRES_DB: coursesdb
+    ports:
+      - "5433:5433"           # optional: expose for local debugging; Postgres still listens on 5432 internally
+    command: ["postgres", "-p", "5433"]  # run on 5433 inside container to avoid confusion if needed
+    volumes:
+      - coursesdbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coursesuser -d coursesdb -p 5433"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  courses-service:
+    build: ./courses-service
+    environment:
+      DATABASE_URL: postgres://coursesuser:coursespass@courses-db:5433/coursesdb
+      JWKS_URL: http://auth-service:4000/.well-known/jwks.json
+      TOKEN_ISSUER: http://auth-service:4000
+      TOKEN_AUDIENCE: enrollment-system
+      ENROLLMENT_SERVICE_BASE: http://enrollment-service:7000
+      GRADES_SERVICE_BASE: http://grades-service:8000
+    depends_on:
+      courses-db:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    ports:
+      - "6000:6000"
+
+# Student to enroll in open courses
+  enrollment-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: enrolluser
+      POSTGRES_PASSWORD: enrollpass
+      POSTGRES_DB: enrolldb
+    volumes:
+      - enrolldbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U enrolluser -d enrolldb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  enrollment-service:
+    build: ./enrollment-service
+    environment:
+      DATABASE_URL: postgres://enrolluser:enrollpass@enrollment-db:5432/enrolldb
+      JWKS_URL: http://auth-service:4000/.well-known/jwks.json
+      TOKEN_ISSUER: http://auth-service:4000
+      TOKEN_AUDIENCE: enrollment-system
+      COURSES_SERVICE_BASE: http://courses-service:6000
+    depends_on:
+      enrollment-db:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      courses-service:
+        condition: service_started
+    ports:
+      - "50052:50052"         # gRPC port
+
+
+#CHeck previous student grades
+  grades-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: gradesuser
+      POSTGRES_PASSWORD: gradespass
+      POSTGRES_DB: gradesdb
+    volumes:
+      - gradesdbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gradesuser -d gradesdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  grades-service:
+    build: ./grades-service
+    environment:
+      DATABASE_URL: postgres://gradesuser:gradespass@grades-db:5432/gradesdb
+      JWKS_URL: http://auth-service:4000/.well-known/jwks.json
+      TOKEN_ISSUER: http://auth-service:4000
+      TOKEN_AUDIENCE: enrollment-system
+    depends_on:
+      grades-db:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    ports:
+      - "8050:8000"           # change host if occupied
+
+volumes:
+  dbdata:
+  coursesdbdata:
+  enrolldbdata:
+  gradesdbdata:
+

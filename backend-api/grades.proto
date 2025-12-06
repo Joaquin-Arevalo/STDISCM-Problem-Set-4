@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package grades;
+
+service GradesService {
+  rpc GetGrades (GradesRequest) returns (GradesResponse);
+  rpc UploadGrade (UploadGradeRequest) returns (UploadGradeResponse);
+}
+
+message GradesRequest {
+  string student_id = 1;
+}
+
+message Grade {
+  string course_id = 1;
+  string grade = 2;
+  string recorded_at = 3;
+}
+
+message GradesResponse {
+  repeated Grade grades = 1;
+}
+
+message UploadGradeRequest {
+  string student_id = 1;
+  string course_id = 2;
+  string grade = 3;
+}
+
+message UploadGradeResponse {
+  bool ok = 1;
+}

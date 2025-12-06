@@ -1,0 +1,18 @@
+{
+  "name": "grades-service",
+  "version": "1.0.0",
+  "main": "server.js",
+  "type": "module",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.13.1",
+    "cors": "^2.8.5",
+    "morgan": "^1.10.0",
+    "jose": "^5.2.0",
+    "fs-extra": "^11.2.0",
+    "@grpc/grpc-js": "^1.11.1",
+    "@grpc/proto-loader": "^0.7.10",
+    "node-fetch": "^2.7.0"
+  }
+}

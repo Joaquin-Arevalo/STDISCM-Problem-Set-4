@@ -1,0 +1,17 @@
+{
+  "name": "backend-api",
+  "version": "1.0.0",
+  "main": "server.js",
+  "type": "module",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "node-fetch": "^3.3.2",
+    "cors": "^2.8.5",
+    "morgan": "^1.10.0",
+    "jose": "^5.2.0",
+    "@grpc/grpc-js": "^1.11.1",
+    "@grpc/proto-loader": "^0.7.10"
+  }
+}
